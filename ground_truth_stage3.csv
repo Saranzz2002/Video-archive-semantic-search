@@ -1,0 +1,23 @@
+﻿ID,Target,Result,Video,Start (s),End (s),Needs review,Notes
+Q01,Waiting area with rows of benches,Found,V1,0,59,FALSE,
+Q02,White bus in parking lot foreground,Found,V2,13,23,FALSE,
+Q03,Cyclist between parked cars,Found,V2,30,37,FALSE,
+Q04,Person on pink/red bench near window,Found,V1,0,59,FALSE,
+Q05,Pedestrian walking left after bus and bicycle are gone,Found,V2,46,59,FALSE,
+Q06,Camouflage backpack on black bench,Found,V1,0,59,FALSE,
+Q07,Red fire hydrant on grass,Found,V2,0,59,FALSE,
+Q08,Silver drink dispensers near bleachers,Found,V3,0,59,FALSE,
+Q09,Orange snack packets on table near lockers,Found,V4,0,59,FALSE,
+Q10,"Red top, left of the chair block",Found,V3,0,11,FALSE,
+Q11,"Black jacket, green shoes, high bun, bending over bag",Found,V4,26,35,FALSE,
+Q12,Light blue person reaching toward drinks,Found,V3,43,47,TRUE,"Light blue patterned jacket. Hand goes to a teal item beside the dispensers, not clearly onto a drink."
+Q13,Blue shirt getting up from chair,Found,V4,9,11,FALSE,
+Q14,Cyclist on gym floor,Not found,,,,FALSE,
+Q15,Small sign on slim black pole,Found,V1,0,59,FALSE,
+Q16,Yellow school bus,Not found,,,,FALSE,"Likely false positive: V2 has white buses, but no yellow school bus."
+Q17,Light handbag beside seated person in light top,Found,V1,0,59,FALSE,
+Q18,Yellow motorcycle helmet in hallway,Not found,,,,FALSE,
+Q19,Customer in dark sunglasses reaching toward seller,Found,V4,39,51,TRUE,"Reach is visible, but no handover confirmed. Dim footage makes the sunglasses less certain."
+Q20,Red bicycle beside pink bench,Not found,,,,FALSE,"Likely false positive: V1 has the pink bench and a dark blue and red bag, but no bicycle."
+,,,,,,,
+"Times are approximate: frames were sampled at 1 per second, so edges can be off by a second or two.",,,,,,,

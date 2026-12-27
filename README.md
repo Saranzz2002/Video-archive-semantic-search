@@ -2,9 +2,10 @@
 
 A CLIP-based natural-language video retrieval system that searches a collection of videos and returns the most relevant frame, video ID, timestamp, and similarity score for each text query.
 
-This repository documents two development stages:
+This repository documents three development stages:
 - **Stage 1:** A full-frame semantic retrieval baseline.
 - **Stage 2:** Evaluation on an expanded video collection and an experimental multi-crop candidate-reranking approach.
+- **Stage 3:** A rejection rule that returns `NOT_FOUND` for absent scenes, evaluated against labelled ground truth.
 
 ## Project Overview
 
@@ -26,14 +27,19 @@ The search process can run separately from indexing by loading the saved index.
 ```text
 AI2SEE_Stage_1/
 ├── main.py
+├── evaluate_stage3.py
+├── ground_truth_stage3.csv
+├── ground_truth_stage3.json
 ├── src/
 │   ├── clip_encoder.py
 │   ├── retrieval.py
 │   └── video_processor.py
 ├── test/
+│   ├── test_rejection.py
 │   └── test_retrieval.py
 ├── queries.json
 ├── queries_stage2.json
+├── queries_stage3_new.json
 ├── requirements.txt
 ├── CREDIT.txt
 ├── CHANGELOG.md
@@ -41,7 +47,10 @@ AI2SEE_Stage_1/
 ├── agent_log.md
 └── outputs/
     ├── stage2_baseline/
-    └── stage2_multicrop/
+    ├── stage2_multicrop/
+    ├── stage3_baseline/
+    ├── stage3_improved/
+    └── stage3_evaluation/
 ```
 
 The supplied video files, virtual environment, and generated index directories are excluded from version control. Place the authorized input videos in `videos/` locally before running the pipeline.
@@ -69,6 +78,8 @@ If PowerShell blocks activation for the current terminal session:
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
+
+> **Note on reproducing earlier stages:** the current `src/retrieval.py` always applies multi-crop reranking and the Stage 3 rejection rule. The Stage 1 and Stage 2 results below came from earlier versions of the code. Check out the matching commit to reproduce them, and do not write new runs into their output folders.
 
 ## Stage 1 — Baseline
 
@@ -148,43 +159,64 @@ Query Q08 asks for silver drink dispensers on a table near gym bleachers. The ba
 
 The experiment methodology, per-query comparison, observations, and limitations are documented in `EXPERIMENT_NOTES.md`.
 
-## Automated Test
+## Stage 3 — Rejecting Absent Scenes
 
-The crop-generation test checks that the multi-crop helper returns three valid image crops, including the expected lower-half and central-lower regions.
+Earlier versions returned a match for every query, even when the scene was not in any video. Stage 3 adds a rejection rule and evaluates it on 20 queries (Q01–Q20) in `queries_stage3_new.json`.
 
-Run it from the repository root:
+### Rejection Rule
 
-```powershell
-python -m pytest test/test_retrieval.py -v
-```
+A query returns `NOT_FOUND` when its best cosine similarity, taken over the top 10 full frames and their crops, is below `REJECTION_THRESHOLD = 0.305798` in `src/retrieval.py`. The value is the midpoint between the Q14 score (absent) and the Q17 score (present).
 
-Recorded test execution (Windows 10, Python 3.12.10, pytest 9.2.0):
-
-Command:
+### Run the Search
 
 ```powershell
-python -m pytest "F:\\AI2SEE_Stage_1\\test\\test_retrieval.py" -v
+python main.py search --index index_stage2_baseline --queries queries_stage3_new.json --out outputs/stage3_improved/answers.json
 ```
 
-Terminal result:
+`outputs/stage3_baseline/` holds the results from before the rejection rule was added. Keep it unchanged.
 
-```text
-platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
-rootdir: F:\\AI2SEE_Stage_1
-collected 1 item
+### Evaluate
 
-test/test_retrieval.py::test_candidate_crops_include_lower_context PASSED [100%]
-
-1 passed in 37.12s
+```powershell
+python evaluate_stage3.py ground_truth_stage3.csv
 ```
 
-This test validates crop generation. It does not prove that the retrieval system returns the semantically correct frame for a query.
+This compares both saved runs with the ground truth and writes `outputs/stage3_evaluation/metrics.json`.
+
+### Ground Truth
+
+The labels cover 16 present and 4 absent scenes. They were prepared with AI assistance from frames sampled at 1 FPS, so time windows are approximate. Q12 and Q19 are judgement calls.
+
+### Results (F1)
+
+| Queries | Baseline, found/not found | Rejection, found/not found | Baseline, with location | Rejection, with location |
+|---|---:|---:|---:|---:|
+| All Q01–Q20 | 0.89 | 0.45 | 0.50 | 0.36 |
+| Calibration Q14–Q17 | 0.67 | 0.67 | 0.33 | 0.67 |
+| Held-out Q18–Q20 | 0.50 | 0.00 | 0.00 | 0.00 |
+
+"With location" also requires the correct video and a time inside the labelled window.
+
+**The rejection rule did not improve on the baseline overall.** On all 20 queries it reduced false positives (found/not found) from 4 to 1, but raised false negatives from 0 to 11. Scores for present and absent scenes overlap, so a single global threshold does not separate them.
+
+## Automated Tests
+
+- `test/test_retrieval.py` checks that the multi-crop helper returns the three expected crops.
+- `test/test_rejection.py` checks that a score above the threshold returns `FOUND` and a score below it returns `NOT_FOUND`, using a fake encoder.
+
+Run all tests from the repository root:
+
+```powershell
+python -m pytest test -v
+```
+
+Latest recorded result: 3 passed. These tests check code behavior, not retrieval accuracy.
 
 ## Outputs
 
 Depending on the run, the pipeline generates:
 
-- `answers.json` — best-match result for each query, including video ID, timestamp, and score.
+- `answers.json` — one result per query: `FOUND` with video ID, timestamp and score, or `NOT_FOUND`. Runs made before Stage 3 have no rejected results.
 - `contact_sheet.jpg` — visual summary of retrieved frames.
 - `metrics.json` — indexing configuration and performance measurements.
 - `search_metrics.json` — search configuration, query count, latency, and score information.
@@ -194,13 +226,21 @@ Stage 2 outputs are kept separately:
 - `outputs/stage2_baseline/` — baseline answers, contact sheet, and metrics.
 - `outputs/stage2_multicrop/` — multi-crop answers, contact sheet, and metrics.
 
+Stage 3 outputs:
+
+- `outputs/stage3_baseline/` — answers without rejection.
+- `outputs/stage3_improved/` — answers with rejection, contact sheet, and search metrics.
+- `outputs/stage3_evaluation/` — precision, recall, F1 and error lists.
+
 ## Limitations
 
 - CLIP image-text similarity is not a dedicated action-recognition or temporal-reasoning model.
 - A single frame may not establish temporal conditions such as an object being absent before or after an event.
 - Small objects and specific attributes can be difficult to distinguish in low-resolution surveillance footage.
 - Multi-crop reranking increases computation and query latency, particularly on CPU.
-- Visual inspection of contact sheets is qualitative; no ground-truth benchmark accuracy is claimed.
+- Stage 1 and Stage 2 comparisons rest on visual inspection, not labelled ground truth.
+- The Stage 3 set is very small (4 calibration and 3 held-out queries), so one query changes the scores a lot.
+- Many matches point to the wrong video or time, which a threshold cannot fix.
 
 ## Attribution and Data Handling
 
@@ -210,7 +250,7 @@ The repository excludes the local `videos/` directory, virtual environments, and
 
 ## Documentation
 
-- `EXPERIMENT_NOTES.md` — Stage 1 and Stage 2 experiment records and comparisons.
+- `EXPERIMENT_NOTES.md` — Stage 1, 2 and 3 experiment records and comparisons.
 - `agent_log.md` — development activity and decisions.
 - `CHANGELOG.md` — implementation changes.
 - `CREDIT.txt` — dataset and footage attribution.
@@ -222,7 +262,8 @@ The repository excludes the local `videos/` directory, virtual environments, and
 - [ ] Run the appropriate indexing command.
 - [ ] Run the search command in a separate process using the saved index.
 - [ ] Review the generated answers and contact sheet.
-- [ ] Run the automated test.
+- [ ] Run the automated tests.
+- [ ] Run the Stage 3 evaluation.
 - [ ] Keep baseline and experimental outputs separate.
 - [ ] Verify that no restricted videos, secrets, virtual environments, or generated indexes are committed.
 - [ ] Include the public repository URL and full commit SHA with the submission.

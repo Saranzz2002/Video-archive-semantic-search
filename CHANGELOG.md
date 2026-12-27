@@ -54,3 +54,30 @@
 ### Notes
 - Original baseline outputs were preserved.
 - Multi-crop is documented as an experimental improvement; consistent accuracy gains have not been established.
+
+
+## [Stage 3] — Rejection of Absent Scenes
+
+### Added
+- Added 20 Stage 3 queries in `queries_stage3_new.json`.
+- Added a `NOT_FOUND` result when the best similarity is below the threshold (0.305798).
+- Added ground truth files `ground_truth_stage3.csv` and `ground_truth_stage3.json`.
+- Added `evaluate_stage3.py` for precision, recall and F1.
+- Added `test/test_rejection.py`.
+
+### Changed
+- The contact sheet shows only `FOUND` results.
+- Search metrics record the threshold, rejection rule and query split.
+
+### Results
+- False positives (found/not found, Q01–Q20): 4 to 1.
+- False negatives: 0 to 11.
+- F1: 0.89 to 0.45.
+
+### Testing
+- 3 tests passed.
+
+### Notes
+- Stage 3 baseline outputs were preserved.
+- A single global threshold did not improve overall performance.
+

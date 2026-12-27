@@ -214,3 +214,36 @@ Multi-crop candidate reranking was successfully implemented and evaluated agains
 It changes several retrieved timestamps but does not consistently demonstrate better semantic accuracy. It also introduces a substantial latency cost.
 
 The baseline is therefore retained as the faster reference implementation, while multi-crop is documented as an experimental improvement with a clear accuracy-versus-computation trade-off.
+
+
+## Stage 3: Rejecting absent scenes (NOT_FOUND)
+
+### Method
+The Stage 2 index and the multi-crop reranking (top 10 frames, 3 crops each) are unchanged. A query returns NOT_FOUND when its best full-frame or crop cosine similarity is below `REJECTION_THRESHOLD = 0.305798`. This value is the midpoint between the Q14 score (0.292790, absent) and the Q17 score (0.318805, present).
+
+### Ground truth
+Labels for Q01-Q20 are in `ground_truth_stage3.json`: 16 present, 4 absent. They were prepared with AI assistance from frames sampled at 1 FPS, so time windows are approximate. Q12 and Q19 are judgement calls.
+
+### Results (F1)
+| Queries | Baseline, found/not found | Rejection, found/not found | Baseline, with location | Rejection, with location |
+|---|---|---|---|---|
+| All Q01-Q20 | 0.89 | 0.45 | 0.50 | 0.36 |
+| Calibration Q14-Q17 | 0.67 | 0.67 | 0.33 | 0.67 |
+| Held-out Q18-Q20 | 0.50 | 0.00 | 0.00 | 0.00 |
+
+"With location" also requires the correct video and a time inside the labelled window. A wrong location counts as one false positive and one false negative.
+
+### Findings
+- On all 20 queries, rejection cut false positives (found/not found) from 4 to 1 but raised false negatives from 0 to 11.
+- Present and absent scores overlap. Q15 (present) scores 0.249, below the absent queries Q14 (0.293) and Q16 (0.276).
+- On held-out queries, Q18 is a false positive and Q19 is missed.
+- A single global CLIP similarity threshold did not improve on the baseline on this data.
+
+### Limitations
+- Only 4 calibration and 3 held-out queries, so one query changes the scores a lot.
+- The "all queries" row includes calibration queries, so it is not a held-out result.
+- Many baseline matches are in the wrong place, which a threshold cannot fix.
+
+### Reproduce
+`python evaluate_stage3.py ground_truth_stage3.csv`
+(metrics are written to `outputs/stage3_evaluation/metrics.json`)

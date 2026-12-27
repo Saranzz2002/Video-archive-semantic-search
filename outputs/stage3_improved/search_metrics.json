@@ -1,0 +1,25 @@
+{
+  "model_id": "openai/clip-vit-base-patch32",
+  "device": "cpu",
+  "query_count": 20,
+  "top_k_candidates": 10,
+  "crops_per_candidate": 3,
+  "total_candidate_crops": 600,
+  "warm_query_latency_s": 243.431,
+  "contact_sheet": "outputs\\stage3_improved\\contact_sheet.jpg",
+  "score_definition": "Maximum cosine similarity across original full-frame candidates and their three image crops.",
+  "method": "Multi-crop candidate reranking with rejection",
+  "rejection_threshold": 0.305798,
+  "calibration_queries": [
+    "Q14",
+    "Q15",
+    "Q16",
+    "Q17"
+  ],
+  "evaluation_queries": [
+    "Q18",
+    "Q19",
+    "Q20"
+  ],
+  "rejection_rule": "Return NOT_FOUND when the maximum full-frame/crop cosine similarity is below the calibrated threshold."
+}

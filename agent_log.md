@@ -89,3 +89,37 @@ entries when further experiments or code changes are made.
 
 ### 7. Development Outcome
 Stage 2 extended the retrieval system, investigated a weak result, implemented and tested a retrieval improvement, and documented the performance trade-off between the baseline and multi-crop approaches.
+
+
+# Stage 3 Development Log
+
+## Stage 3 — Rejection of Absent Scenes
+
+AI assistance (Claude) was used for ground-truth labelling, code review, tests, the evaluation script and documentation.
+
+### 1. Problem
+- The baseline returned a match for all 20 queries, including scenes that are absent.
+
+### 2. Ground Truth
+- Built a checklist for Q01–Q20 with AI assistance from frames sampled at 1 FPS.
+- Earlier manual notes differed for Q03, Q05, Q06, Q15 and Q19. Used the CSV checklist as the final labels.
+- Q12 and Q19 are recorded as judgement calls.
+
+### 3. Implementation Check
+- Inspected the rejection logic in `src/retrieval.py`.
+- The threshold had been changed by hand to 0.38, above every baseline score (highest 0.337), which would reject all queries.
+- Restored it to 0.305798, the value recorded in `outputs/stage3_improved/search_metrics.json`.
+
+### 4. Testing
+- Added `test/test_rejection.py` for accepted and rejected results.
+- Test result: 3 passed.
+
+### 5. Evaluation
+- Added `evaluate_stage3.py` and `ground_truth_stage3.json`.
+- F1 (found/not found), all queries: baseline 0.89, with rejection 0.45.
+- F1 (found/not found), held-out Q18–Q20: baseline 0.50, with rejection 0.00.
+
+### 6. Decision
+- Report that rejection did not improve on the baseline.
+- Did not retune the threshold on held-out queries.
+

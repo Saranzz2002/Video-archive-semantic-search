@@ -1,0 +1,385 @@
+{
+  "baseline": {
+    "all": {
+      "found_or_not": {
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "true_positives": [
+          "Q01",
+          "Q02",
+          "Q03",
+          "Q04",
+          "Q05",
+          "Q06",
+          "Q07",
+          "Q08",
+          "Q09",
+          "Q10",
+          "Q11",
+          "Q12",
+          "Q13",
+          "Q15",
+          "Q17",
+          "Q19"
+        ],
+        "false_positives": [
+          "Q14",
+          "Q16",
+          "Q18",
+          "Q20"
+        ],
+        "false_negatives": [],
+        "true_negatives": []
+      },
+      "with_location": {
+        "precision": 0.45,
+        "recall": 0.5625,
+        "f1": 0.5,
+        "true_positives": [
+          "Q01",
+          "Q02",
+          "Q03",
+          "Q04",
+          "Q06",
+          "Q07",
+          "Q09",
+          "Q10",
+          "Q17"
+        ],
+        "false_positives": [
+          "Q05",
+          "Q08",
+          "Q11",
+          "Q12",
+          "Q13",
+          "Q14",
+          "Q15",
+          "Q16",
+          "Q18",
+          "Q19",
+          "Q20"
+        ],
+        "false_negatives": [
+          "Q05",
+          "Q08",
+          "Q11",
+          "Q12",
+          "Q13",
+          "Q15",
+          "Q19"
+        ],
+        "true_negatives": []
+      }
+    },
+    "not_in_split_Q01_Q13": {
+      "found_or_not": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "true_positives": [
+          "Q01",
+          "Q02",
+          "Q03",
+          "Q04",
+          "Q05",
+          "Q06",
+          "Q07",
+          "Q08",
+          "Q09",
+          "Q10",
+          "Q11",
+          "Q12",
+          "Q13"
+        ],
+        "false_positives": [],
+        "false_negatives": [],
+        "true_negatives": []
+      },
+      "with_location": {
+        "precision": 0.6154,
+        "recall": 0.6154,
+        "f1": 0.6154,
+        "true_positives": [
+          "Q01",
+          "Q02",
+          "Q03",
+          "Q04",
+          "Q06",
+          "Q07",
+          "Q09",
+          "Q10"
+        ],
+        "false_positives": [
+          "Q05",
+          "Q08",
+          "Q11",
+          "Q12",
+          "Q13"
+        ],
+        "false_negatives": [
+          "Q05",
+          "Q08",
+          "Q11",
+          "Q12",
+          "Q13"
+        ],
+        "true_negatives": []
+      }
+    },
+    "calibration_Q14_Q17": {
+      "found_or_not": {
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "true_positives": [
+          "Q15",
+          "Q17"
+        ],
+        "false_positives": [
+          "Q14",
+          "Q16"
+        ],
+        "false_negatives": [],
+        "true_negatives": []
+      },
+      "with_location": {
+        "precision": 0.25,
+        "recall": 0.5,
+        "f1": 0.3333,
+        "true_positives": [
+          "Q17"
+        ],
+        "false_positives": [
+          "Q14",
+          "Q15",
+          "Q16"
+        ],
+        "false_negatives": [
+          "Q15"
+        ],
+        "true_negatives": []
+      }
+    },
+    "held_out_Q18_Q20": {
+      "found_or_not": {
+        "precision": 0.3333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "true_positives": [
+          "Q19"
+        ],
+        "false_positives": [
+          "Q18",
+          "Q20"
+        ],
+        "false_negatives": [],
+        "true_negatives": []
+      },
+      "with_location": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "true_positives": [],
+        "false_positives": [
+          "Q18",
+          "Q19",
+          "Q20"
+        ],
+        "false_negatives": [
+          "Q19"
+        ],
+        "true_negatives": []
+      }
+    }
+  },
+  "improved": {
+    "all": {
+      "found_or_not": {
+        "precision": 0.8333,
+        "recall": 0.3125,
+        "f1": 0.4545,
+        "true_positives": [
+          "Q03",
+          "Q09",
+          "Q10",
+          "Q13",
+          "Q17"
+        ],
+        "false_positives": [
+          "Q18"
+        ],
+        "false_negatives": [
+          "Q01",
+          "Q02",
+          "Q04",
+          "Q05",
+          "Q06",
+          "Q07",
+          "Q08",
+          "Q11",
+          "Q12",
+          "Q15",
+          "Q19"
+        ],
+        "true_negatives": [
+          "Q14",
+          "Q16",
+          "Q20"
+        ]
+      },
+      "with_location": {
+        "precision": 0.6667,
+        "recall": 0.25,
+        "f1": 0.3636,
+        "true_positives": [
+          "Q03",
+          "Q09",
+          "Q10",
+          "Q17"
+        ],
+        "false_positives": [
+          "Q13",
+          "Q18"
+        ],
+        "false_negatives": [
+          "Q01",
+          "Q02",
+          "Q04",
+          "Q05",
+          "Q06",
+          "Q07",
+          "Q08",
+          "Q11",
+          "Q12",
+          "Q13",
+          "Q15",
+          "Q19"
+        ],
+        "true_negatives": [
+          "Q14",
+          "Q16",
+          "Q20"
+        ]
+      }
+    },
+    "not_in_split_Q01_Q13": {
+      "found_or_not": {
+        "precision": 1.0,
+        "recall": 0.3077,
+        "f1": 0.4706,
+        "true_positives": [
+          "Q03",
+          "Q09",
+          "Q10",
+          "Q13"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "Q01",
+          "Q02",
+          "Q04",
+          "Q05",
+          "Q06",
+          "Q07",
+          "Q08",
+          "Q11",
+          "Q12"
+        ],
+        "true_negatives": []
+      },
+      "with_location": {
+        "precision": 0.75,
+        "recall": 0.2308,
+        "f1": 0.3529,
+        "true_positives": [
+          "Q03",
+          "Q09",
+          "Q10"
+        ],
+        "false_positives": [
+          "Q13"
+        ],
+        "false_negatives": [
+          "Q01",
+          "Q02",
+          "Q04",
+          "Q05",
+          "Q06",
+          "Q07",
+          "Q08",
+          "Q11",
+          "Q12",
+          "Q13"
+        ],
+        "true_negatives": []
+      }
+    },
+    "calibration_Q14_Q17": {
+      "found_or_not": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "true_positives": [
+          "Q17"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "Q15"
+        ],
+        "true_negatives": [
+          "Q14",
+          "Q16"
+        ]
+      },
+      "with_location": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "true_positives": [
+          "Q17"
+        ],
+        "false_positives": [],
+        "false_negatives": [
+          "Q15"
+        ],
+        "true_negatives": [
+          "Q14",
+          "Q16"
+        ]
+      }
+    },
+    "held_out_Q18_Q20": {
+      "found_or_not": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "true_positives": [],
+        "false_positives": [
+          "Q18"
+        ],
+        "false_negatives": [
+          "Q19"
+        ],
+        "true_negatives": [
+          "Q20"
+        ]
+      },
+      "with_location": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "true_positives": [],
+        "false_positives": [
+          "Q18"
+        ],
+        "false_negatives": [
+          "Q19"
+        ],
+        "true_negatives": [
+          "Q20"
+        ]
+      }
+    }
+  }
+}
