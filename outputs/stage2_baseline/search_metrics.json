@@ -1,0 +1,8 @@
+{
+  "model_id": "openai/clip-vit-base-patch32",
+  "device": "cpu",
+  "query_count": 13,
+  "warm_query_latency_s": 2.2462,
+  "contact_sheet": "outputs\\stage2_baseline\\contact_sheet.jpg",
+  "score_definition": "Cosine similarity between L2-normalized CLIP text and image embeddings."
+}

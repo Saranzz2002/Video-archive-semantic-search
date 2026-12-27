@@ -1,0 +1,12 @@
+{
+  "model_id": "openai/clip-vit-base-patch32",
+  "device": "cpu",
+  "query_count": 13,
+  "top_k_candidates": 10,
+  "crops_per_candidate": 3,
+  "total_candidate_crops": 390,
+  "warm_query_latency_s": 165.1265,
+  "contact_sheet": "outputs\\stage2_multicrop\\contact_sheet.jpg",
+  "score_definition": "Maximum cosine similarity across original full-frame candidates and their three image crops.",
+  "method": "Multi-crop candidate reranking"
+}

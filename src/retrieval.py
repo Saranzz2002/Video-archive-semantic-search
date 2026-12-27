@@ -46,14 +46,47 @@ def _make_contact_sheet(results, metadata, index_dir, output_path):
     sheet.save(output_path, quality=92)
 
 
+
+def _make_candidate_crops(image):
+    """Create complementary crops while retaining the original full-frame score."""
+    width, height = image.size
+
+    crops = []
+
+    # Center crop: focuses on objects near the middle of the scene.
+    left = int(width * 0.15)
+    top = int(height * 0.15)
+    right = int(width * 0.85)
+    bottom = int(height * 0.85)
+    crops.append(image.crop((left, top, right, bottom)))
+
+    # Lower half: focuses on tables, benches and objects near the floor.
+    crops.append(image.crop((0, height // 2, width, height)))
+
+    # Central lower region: focuses on objects placed on tables.
+    crops.append(
+        image.crop((
+            int(width * 0.20),
+            int(height * 0.35),
+            int(width * 0.80),
+            height
+        ))
+    )
+
+    return crops
+
+
 def search_queries(index_dir, queries_path, output_path, batch_size=16):
     index_dir = Path(index_dir)
     output_path = Path(output_path)
 
     embeddings_path = index_dir / "embeddings.npy"
     metadata_path = index_dir / "metadata.json"
+
     if not embeddings_path.exists() or not metadata_path.exists():
-        raise FileNotFoundError("Saved index is incomplete. Run the index command first.")
+        raise FileNotFoundError(
+            "Saved index is incomplete. Run the index command first."
+        )
 
     embeddings = np.load(embeddings_path).astype(np.float32)
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
@@ -61,50 +94,134 @@ def search_queries(index_dir, queries_path, output_path, batch_size=16):
 
     if not isinstance(queries, list):
         raise ValueError("queries.json must contain a JSON array.")
+
     if any("id" not in q or "text" not in q for q in queries):
         raise ValueError('Every query must contain "id" and "text".')
+
+    if len(metadata) != len(embeddings):
+        raise ValueError("Index metadata and embeddings have different lengths.")
 
     encoder = ClipEncoder()
     query_texts = [q["text"] for q in queries]
 
     started = time.perf_counter()
+
     text_embeddings = encoder.encode_texts(query_texts)
-    # Embeddings are already L2-normalized, so dot product is cosine similarity.
     similarities = text_embeddings @ embeddings.T
 
-    results = []
-    for query, scores in zip(queries, similarities):
-        best_idx = int(np.argmax(scores))
+    # Retrieve top 10 full-frame candidates for each query.
+    top_k = min(10, len(metadata))
+    crop_images = []
+    crop_owners = []
+
+    for query_idx, scores in enumerate(similarities):
+        candidate_indices = np.argsort(scores)[-top_k:][::-1]
+
+        for frame_idx in candidate_indices:
+            frame_path = index_dir / metadata[int(frame_idx)]["frame_path"]
+
+            with Image.open(frame_path) as image:
+                image = image.convert("RGB")
+                crops = _make_candidate_crops(image)
+
+            for crop in crops:
+                crop_images.append(crop)
+                crop_owners.append((query_idx, int(frame_idx)))
+
+    # Encode all candidate crops in small batches.
+    crop_embeddings = []
+
+    for start in range(0, len(crop_images), batch_size):
+        batch = crop_images[start:start + batch_size]
+        crop_embeddings.append(
+            encoder.encode_images(batch, batch_size=batch_size)
+        )
+
+    for crop in crop_images:
+        crop.close()
+
+    if crop_embeddings:
+        crop_embeddings = np.concatenate(crop_embeddings, axis=0)
+    else:
+        crop_embeddings = np.empty((0, embeddings.shape[1]), dtype=np.float32)
+
+    # Re-rank using the strongest full-frame or crop similarity.
+    best_results = []
+
+    for query_idx, query in enumerate(queries):
+        best_score = -1.0
+        best_idx = -1
+
+        # Original full-frame candidates.
+        candidate_indices = np.argsort(similarities[query_idx])[-top_k:]
+
+        for frame_idx in candidate_indices:
+            score = float(similarities[query_idx, frame_idx])
+
+            if score > best_score:
+                best_score = score
+                best_idx = int(frame_idx)
+
+        # Crop candidates.
+        for crop_idx, owner in enumerate(crop_owners):
+            owner_query, frame_idx = owner
+
+            if owner_query != query_idx:
+                continue
+
+            score = float(
+                text_embeddings[query_idx] @ crop_embeddings[crop_idx]
+            )
+
+            if score > best_score:
+                best_score = score
+                best_idx = frame_idx
+
         best = metadata[best_idx]
-        results.append({
+
+        best_results.append({
             "id": query["id"],
             "status": "FOUND",
             "video_id": best["video_id"],
             "time_s": round(float(best["time_s"]), 2),
-            "score": round(float(scores[best_idx]), 6),
+            "score": round(best_score, 6),
         })
 
     warm_latency_s = time.perf_counter() - started
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    output_path.write_text(
+        json.dumps(best_results, indent=2),
+        encoding="utf-8"
+    )
 
     contact_path = output_path.parent / "contact_sheet.jpg"
-    _make_contact_sheet(results, metadata, index_dir, contact_path)
+    _make_contact_sheet(
+        best_results, metadata, index_dir, contact_path
+    )
 
     metrics = {
         "model_id": encoder.model_id,
         "device": encoder.device,
         "query_count": len(queries),
+        "top_k_candidates": top_k,
+        "crops_per_candidate": 3,
+        "total_candidate_crops": len(crop_images),
         "warm_query_latency_s": round(warm_latency_s, 4),
         "contact_sheet": str(contact_path),
-        "score_definition": "Cosine similarity between L2-normalized CLIP text and image embeddings.",
+        "score_definition": (
+            "Maximum cosine similarity across original full-frame "
+            "candidates and their three image crops."
+        ),
+        "method": "Multi-crop candidate reranking"
     }
-        # Save search metrics to JSON
-    metrics_path = output_path.parent / "search_metrics.json"
 
-    with open(metrics_path, "w", encoding="utf-8") as f:
-        json.dump(metrics, f, indent=2)
+    metrics_path = output_path.parent / "search_metrics.json"
+    metrics_path.write_text(
+        json.dumps(metrics, indent=2),
+        encoding="utf-8"
+    )
 
     print(f"Search metrics saved to: {metrics_path}")
-    
-    return results, metrics
+
+    return best_results, metrics

@@ -42,3 +42,50 @@ and pedestrian movement.
 
 This log records the actual checks performed in this run. Add new
 entries when further experiments or code changes are made.
+
+
+# Stage 2 Development Log
+
+## Stage 2 — Dataset Expansion and Retrieval Evaluation
+
+### 1. Dataset Expansion
+- Added V3.mp4 and V4.mp4 to the existing video collection.
+- Expanded the evaluation from 2 videos to 4 videos.
+- Added queries Q06–Q13 while retaining the original Q01–Q05.
+- Created `queries_stage2.json` containing all 13 queries.
+
+### 2. Baseline Evaluation
+- Preserved the original Stage 1 retrieval implementation.
+- Built a separate Stage 2 baseline index.
+- Indexed 480 frames at 2 FPS across four videos.
+- Used `openai/clip-vit-base-patch32` on CPU.
+- Generated baseline answers and a contact sheet for all 13 queries.
+
+### 3. Failure Investigation
+- Investigated Q08: silver drink dispensers on a table near gym bleachers.
+- The baseline retrieved a corridor scene from V4.
+- Visual inspection suggested that general table, people and drink-related features may have influenced retrieval.
+- Recorded this as a hypothesis for the retrieval failure.
+
+### 4. Implemented Improvement
+- Implemented multi-crop candidate reranking.
+- Retrieved the top 10 full-frame candidates per query.
+- Generated three image crops per candidate.
+- Used the existing CLIP image encoder to encode candidate crops.
+- Reranked candidates using maximum cosine similarity across the full frame and crops.
+
+### 5. Testing and Evaluation
+- Evaluated all 13 queries using the multi-crop approach.
+- Compared the improved results with the frozen baseline.
+- Reviewed Q01–Q05 for possible regressions.
+- Added an automated test for candidate crop generation.
+- Test result: 1 passed.
+
+### 6. Observations
+- Multi-crop changed several retrieval timestamps.
+- It did not consistently establish better semantic accuracy.
+- Warm query latency increased significantly on CPU.
+- Retained baseline results separately for reproducibility.
+
+### 7. Development Outcome
+Stage 2 extended the retrieval system, investigated a weak result, implemented and tested a retrieval improvement, and documented the performance trade-off between the baseline and multi-crop approaches.
