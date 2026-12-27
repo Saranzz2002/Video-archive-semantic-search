@@ -23,3 +23,6 @@ index/
 .vscode/
 .DS_Store
 Thumbs.db
+index/
+index_stage2_baseline/
+index_stage2_multicrop/
