@@ -1,0 +1,25 @@
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Original video footage
+videos/
+
+# Generated index
+index/
+
+# Duplicate root-level outputs
+/answers.json
+/contact_sheet.jpg
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE and OS files
+.vscode/
+.DS_Store
+Thumbs.db
